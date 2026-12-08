@@ -1,0 +1,8 @@
+services:
+  app:
+    ports: !override
+      - "55000:5000"
+
+  db:
+    ports: !override
+      - "55307:3306"

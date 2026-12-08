@@ -1,3 +1,4 @@
+
 name: Docker CI
 
 on:
@@ -10,17 +11,38 @@ permissions:
   contents: read
 
 jobs:
-  construir-imagenes:
+  pruebas:
+    name: Ejecutar pruebas automatizadas
     runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Ejecutar pruebas
+        run: python -m pytest -v tests
+
+  construir-imagenes:
+    name: Construir imágenes Docker
+    runs-on: ubuntu-latest
+    needs: pruebas
+
     steps:
       - name: Descargar el repositorio
         uses: actions/checkout@v4
 
       - name: Crear archivo .env de prueba
-        run: |
-          cp .env.example .env
+        run: cp .env.example .env
 
-      - name: Validar configuración de Docker Compose
+      - name: Validar Docker Compose
         run: docker compose config --quiet
 
       - name: Construir las dos imágenes

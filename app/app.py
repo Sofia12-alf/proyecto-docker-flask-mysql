@@ -1,4 +1,4 @@
-git config --global user.name "Tu Nombre"import os
+import os
 import time
 from flask import Flask, jsonify, request
 import mysql.connector
