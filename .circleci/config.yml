@@ -1,0 +1,37 @@
+
+version: 2.1
+
+jobs:
+  pruebas:
+    docker:
+      - image: cimg/python:3.12
+    steps:
+      - checkout
+      - run:
+          name: Instalar dependencias
+          command: pip install -r requirements-dev.txt
+      - run:
+          name: Ejecutar pruebas automatizadas
+          command: python -m pytest -v tests
+
+  construir-imagenes:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - checkout
+      - setup_remote_docker
+      - run:
+          name: Construir imagen de Flask
+          command: docker build -t proyecto-docker-app:circleci ./app
+      - run:
+          name: Construir imagen de MySQL
+          command: docker build -t proyecto-docker-db:circleci ./db
+
+workflows:
+  version: 2
+  integracion-continua:
+    jobs:
+      - pruebas
+      - construir-imagenes:
+          requires:
+            - pruebas
